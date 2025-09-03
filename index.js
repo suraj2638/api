@@ -33,7 +33,23 @@ app.get("/category",async(req,res)=>{
 
     let collection = db.collection("category");
 
-    let products = await collection.find().toArray();
+    let products = await collection.aggregate([
+        {
+            $project:{
+                _id:0
+            }
+        },
+        {
+            $lookup:{
+                from:"data",
+                localField:"id",
+                foreignField:"cat_id",
+                as:"products"
+
+            }
+        }
+    ]
+    ).toArray();
 
     res.json(products)
 
